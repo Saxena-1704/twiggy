@@ -1,0 +1,6 @@
+pyproject.toml
+twiggy_genie_agent.egg-info/PKG-INFO
+twiggy_genie_agent.egg-info/SOURCES.txt
+twiggy_genie_agent.egg-info/dependency_links.txt
+twiggy_genie_agent.egg-info/requires.txt
+twiggy_genie_agent.egg-info/top_level.txt
