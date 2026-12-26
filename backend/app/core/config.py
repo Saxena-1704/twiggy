@@ -79,6 +79,17 @@ class Settings(BaseSettings):
     DATASET_PATH: str = str(PROJECT_ROOT / "twiggy_genie_v1_dataset")
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
 
+    GROQ_API_KEY: str | None = None
+    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GENIE_LLM_MODE: str = "auto"
+
+    COMMERCE_API_BASE_URL: str = "http://127.0.0.1:8000"
+    MCP_URL: str = "http://127.0.0.1:8000/mcp"
+    MCP_RESOURCE_URL: str = "http://127.0.0.1:8000/mcp"
+    MCP_ISSUER_URL: str = "http://127.0.0.1:8000"
+    MCP_HOST: str = "0.0.0.0"
+    HTTP_TIMEOUT_SECONDS: float = 30.0
+
     @model_validator(mode="after")
     def _validate_db_role(self) -> Settings:
         """Refuse superuser or blank runtime role names."""
@@ -111,6 +122,16 @@ class Settings(BaseSettings):
     @property
     def cors_origins_list(self) -> list[str]:
         return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+
+    @property
+    def llm_mode(self) -> str:
+        """auto = Groq when a key is configured, otherwise the deterministic stub."""
+        mode = self.GENIE_LLM_MODE.strip().lower()
+        if mode in {"groq", "stub"}:
+            return mode
+        if mode == "auto":
+            return "groq" if self.GROQ_API_KEY else "stub"
+        raise ValueError(f"Unsupported GENIE_LLM_MODE: {self.GENIE_LLM_MODE}")
 
     @property
     def timezone(self) -> ZoneInfo:
